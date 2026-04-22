@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>💩 屎格测试 · 终极稳定版</title>
+
+    <style>
+
+        body { font-family: -apple-system, sans-serif; background: #f5e6d3; display: flex; justify-content: center; padding: 20px; color: #3e2e23; line-height: 1.5; }
+
+        .card { background: white; border-radius: 24px; padding: 30px; width: 100%; max-width: 480px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #e8d5c0; }
+
+        .hidden { display: none !important; }
+
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.2s; }
+
+        .btn-main { background: #8b5e3c; color: white; box-shadow: 0 4px 0 #5a3f28; }
+
+        .btn-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #5a3f28; }
+
+        .btn-main:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
+
+        .option-btn { width: 100%; padding: 15px; margin-bottom: 12px; border: 2px solid #dbbc9b; border-radius: 15px; background: #fffbf4; text-align: left; cursor: pointer; font-size: 1.05rem; font-weight: 500; }
+
+        .option-btn.selected { background: #b48b5a; color: white; border-color: #6e4f32; }
+
+        .progress { font-size: 0.9rem; margin-bottom: 10px; color: #8b5e3c; font-weight: bold; }
+
+        .q-text { font-size: 1.4rem; font-weight: 800; margin-bottom: 25px; color: #3a2b1d; }
+
+        .res-box { text-align: center; }
+
+        .res-name { font-size: 2.2rem; background: #b48b5a; color: white; padding: 8px 30px; border-radius: 50px; display: inline-block; margin: 20px 0; font-weight: 900; }
+
+        .res-desc { text-align: left; background: #fdf5eb; padding: 20px; border-radius: 20px; border-left: 6px solid #a7784b; margin: 15px 0; }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+    <div id="page-start">
+
+        <h1 style="text-align:center; font-size: 2.5rem;">💩 屎格测试</h1>
+
+        <p style="text-align:center; color: #7b5e47; margin: 10px 0 30px;">20道灵魂拷问 · 解码你的内在便便学</p>
+
+        <div style="text-align:center; font-size: 5rem; margin-bottom: 30px;">🚽</div>
+
+        <button class="btn btn-main" onclick="toPage('test')">🚽 开始测试</button>
+
+    </div>
+
+    <div id="page-test" class="hidden">
+
+        <div class="progress">第 <span id="cur-idx">1</span> / 20 题</div>
+
+        <div id="q-text" class="q-text"></div>
+
+        <div id="options"></div>
+
+        <div style="display:flex; gap:12px; margin-top:25px;">
+
+            <button class="btn" style="background:#e7cfb5; color:#3c2d1e; flex:1" onclick="prev()">← 上一题</button>
+
+            <button id="next-btn" class="btn btn-main" style="flex:2" onclick="next()" disabled>下一题 →</button>
+
+        </div>
+
+    </div>
+
+    <div id="page-res" class="hidden res-box">
+
+        <div id="res-emoji" style="font-size:5rem">💩</div>
+
+        <div id="res-name" class="res-name"></div>
+
+        <div id="res-desc" class="res-desc"></div>
+
+        <button class="btn btn-main" style="margin-top:20px;" onclick="window.location.reload()">🧻 重新开始测试</button>
+
+    </div>
+
+</div>
+
+<script>
+
+    // 完整的20道原版题干
+
+    const questions = [
+
+        { t: "早上醒来第一件事？", o: [{ n: "立刻起床，绝不赖床", s: "dry" }, { n: "在床上翻滚思考人生", s: "sticky" }, { n: "看手机刷到不得不起来", s: "loose" }, { n: "继续睡，能拖就拖", s: "dog" }] },
+
+        { t: "朋友突然约你出门，你的反应？", o: [{ n: "立刻答应，换衣服就走", s: "dry" }, { n: "犹豫一下，看心情", s: "sticky" }, { n: "找借口推掉，不想动", s: "loose" }, { n: "问清楚去哪、吃什么才决定", s: "hard" }] },
+
+        { t: "你的办公桌/书桌通常？", o: [{ n: "井井有条，每样东西有固定位置", s: "dry" }, { n: "看起来乱，但我知道东西在哪", s: "sticky" }, { n: "乱成一团，经常找不到东西", s: "loose" }, { n: "时整齐时乱，看周期", s: "soft" }] },
+
+        { t: "压力大的时候，你倾向于？", o: [{ n: "硬扛，自己消化", s: "hard" }, { n: "找人倾诉，但会有所保留", s: "sticky" }, { n: "情绪崩溃，发泄出来", s: "loose" }, { n: "暴饮暴食/摆烂", s: "dog" }] },
+
+        { t: "别人对你的评价更接近？", o: [{ n: "稳重可靠，但有点固执", s: "dry" }, { n: "好相处，但偶尔黏人", s: "sticky" }, { n: "情绪化，真性情", s: "watery" }, { n: "捉摸不透，有点疯", s: "dog" }] },
+
+        { t: "拉屎时一般会做什么？", o: [{ n: "速战速决，专心拉", s: "dry" }, { n: "玩手机，一蹲很久", s: "dog" }, { n: "带本书或看短视频", s: "soft" }, { n: "发呆，思考宇宙", s: "watery" }] },
+
+        { t: "你更喜欢哪种天气？", o: [{ n: "晴朗干燥", s: "dry" }, { n: "多云微风", s: "soft" }, { n: "下雨天", s: "loose" }, { n: "无所谓，都行", s: "dog" }] },
+
+        { t: "做决定时你通常？", o: [{ n: "快速果断", s: "dry" }, { n: "纠结，反复权衡", s: "sticky" }, { n: "凭直觉，变来变去", s: "watery" }, { n: "让别人帮我决定", s: "soft" }] },
+
+        { t: "你更害怕？", o: [{ n: "计划被打乱", s: "dry" }, { n: "被人讨厌/孤立", s: "sticky" }, { n: "失控的情绪", s: "hard" }, { n: "无聊与重复", s: "dog" }] },
+
+        { t: "关于食物，你更像？", o: [{ n: "固定吃那几样", s: "dry" }, { n: "喜欢尝试，但念旧", s: "sticky" }, { n: "看心情，口味多变", s: "watery" }, { n: "猎奇，什么怪吃什么", s: "dog" }] },
+
+        { t: "你的社交状态？", o: [{ n: "有固定小圈子", s: "dry" }, { n: "喜欢深度连接，但容易依赖", s: "sticky" }, { n: "忽冷忽热，随缘", s: "loose" }, { n: "跟谁都玩，但不深交", s: "dog" }] },
+
+        { t: "你理想中的一天？", o: [{ n: "按计划完成所有事", s: "dry" }, { n: "和喜欢的人腻在一起", s: "sticky" }, { n: "随心所欲，没有安排", s: "watery" }, { n: "充满意外和惊喜", s: "dog" }] },
+
+        { t: "如果被人批评，你？", o: [{ n: "理性分析，有则改之", s: "dry" }, { n: "表面接受，心里纠结", s: "sticky" }, { n: "立刻反驳或委屈", s: "loose" }, { n: "不当回事，甚至笑出来", s: "dog" }] },
+
+        { t: "你的幽默感？", o: [{ n: "冷幽默，梗很硬", s: "dry" }, { n: "自嘲/温和", s: "soft" }, { n: "夸张、无厘头", s: "loose" }, { n: "地狱笑话爱好者", s: "dog" }] },
+
+        { t: "遇到困难时？", o: [{ n: "自己研究解决", s: "hard" }, { n: "先找信任的人求助", s: "sticky" }, { n: "容易焦虑，但会行动", s: "loose" }, { n: "先拖一拖，船到桥头自然直", s: "dog" }] },
+
+        { t: "你觉得自己像哪种形状？", o: [{ n: "长方体/方块", s: "dry" }, { n: "椭圆/不规则圆", s: "soft" }, { n: "流动的液体", s: "watery" }, { n: "💩 就是💩样", s: "dog" }] },
+
+        { t: "对于规则的态度？", o: [{ n: "遵守规则，讨厌破坏者", s: "dry" }, { n: "大体遵守，但会变通", s: "soft" }, { n: "规则是死的，我是活的", s: "loose" }, { n: "规则就是用来打破的", s: "dog" }] },
+
+        { t: "哪种更让你崩溃？", o: [{ n: "东西没放回原位", s: "dry" }, { n: "突然失联的恋人/朋友", s: "sticky" }, { n: "情绪大起大落", s: "watery" }, { n: "一成不变的生活", s: "dog" }] },
+
+        { t: "关于未来，你？", o: [{ n: "有清晰规划", s: "dry" }, { n: "有大方向，细节随缘", s: "soft" }, { n: "经常改变想法", s: "loose" }, { n: "懒得想，活在当下", s: "dog" }] },
+
+        { t: "如果变成一坨屎，你希望？", o: [{ n: "完整成型，不沾马桶", s: "dry" }, { n: "黏黏的，但味道独特", s: "sticky" }, { n: "稀里哗啦，一泻千里", s: "watery" }, { n: "狗都嫌弃的臭狗屎", s: "dog" }] }
+
+    ];
+
+    const results = {
+
+        dry: { n: "干屎人格", e: "💩🧻", d: "你是典型的干屎人格。做事有板有眼，讨厌黏糊糊的人际关系。外表可能有点硬，但内心也干爽利落。朋友觉得你可靠，但偶尔也会觉得你有点“不近人情”。" },
+
+        sticky: { n: "黏屎人格", e: "🍯💩", d: "你重感情，对亲近的人有很强的依恋。你擅长倾听，渴望被需要。但有时候过度思考，一件事能纠结很久，像黏在马桶上的屎，冲不走又放不下。" },
+
+        loose: { n: "稀屎人格", e: "💦💩", d: "你的情绪和想法说来就来，挡也挡不住。你真诚、不伪装，喜怒哀乐都写在脸上。虽然容易失控，但这种毫无保留的真实是你最大的创造力来源。" },
+
+        dog: { n: "狗屎人格", e: "🐕‍🦺💩", d: "恭喜！你是万里挑一的狗屎人格！不按常理出牌，脑回路清奇。你活得自由、真实，不在乎别人眼光。虽然有时被人嫌弃，但懂你的人会爱死你这份独一无二。" },
+
+        hard: { n: "硬屎人格", e: "🧱💩", d: "你有着惊人的忍耐力和倔强，天塌下来你都能扛住。你对自己够狠，但也要学会适时“软化”，毕竟太硬了容易让自己和周围的人都感到辛苦。" },
+
+        soft: { n: "软屎人格", e: "🍦💩", d: "理想型人格！你性格柔软但有形，包容度极高，和谁都能处得来。不极端、不尖锐，你的存在就像是一股春风，让人感到非常舒适。" },
+
+        watery: { n: "水样屎人格", e: "🌊💩", d: "你的情感像洪水，能瞬间淹没周围。共情能力极强，开心时如喷泉，难过时像决堤。这种纯粹的生命力让你充满魅力，但记得也要照顾好自己。" }
+
+    };
+
+    let cur = 0;
+
+    let answers = new Array(20).fill(null);
+
+    function toPage(id) {
+
+        document.getElementById('page-start').classList.add('hidden');
+
+        document.getElementById('page-test').classList.add('hidden');
+
+        document.getElementById('page-res').classList.add('hidden');
+
+        document.getElementById('page-' + id).classList.remove('hidden');
+
+        if(id === 'test') render();
+
+    }
+
+    function render() {
+
+        const q = questions[cur];
+
+        document.getElementById('cur-idx').innerText = cur + 1;
+
+        document.getElementById('q-text').innerText = (cur + 1) + ". " + q.t;
+
+        const optBox = document.getElementById('options');
+
+        optBox.innerHTML = '';
+
+        
+
+        q.o.forEach((opt, i) => {
+
+            const b = document.createElement('button');
+
+            b.className = 'option-btn' + (answers[cur] === i ? ' selected' : '');
+
+            b.innerText = opt.n;
+
+            b.onclick = () => {
+
+                answers[cur] = i;
+
+                render();
+
+                // 自动跳题增加反馈感
+
+                setTimeout(() => { if(cur < 19) { cur++; render(); } }, 200);
+
+            };
+
+            optBox.appendChild(b);
+
+        });
+
+        const nextBtn = document.getElementById('next-btn');
+
+        nextBtn.disabled = (answers[cur] === null);
+
+        nextBtn.innerText = (cur === 19) ? "✨ 查看我的屎格结果" : "下一题 →";
+
+    }
+
+    function prev() { if(cur > 0) { cur--; render(); } }
+
+    function next() {
+
+        if(cur < 19) { cur++; render(); }
+
+        else { showResult(); }
+
+    }
+
+    function showResult() {
+
+        const count = {};
+
+        answers.forEach((ansIdx, qIdx) => {
+
+            const key = questions[qIdx].o[ansIdx].s;
+
+            count[key] = (count[key] || 0) + 1;
+
+        });
+
+        const winner = Object.keys(count).reduce((a, b) => count[a] > count[b] ? a : b);
+
+        const res = results[winner];
+
+        
+
+        document.getElementById('res-name').innerText = res.n;
+
+        document.getElementById('res-emoji').innerText = res.e;
+
+        document.getElementById('res-desc').innerText = res.d;
+
+        toPage('res');
+
+    }
+
+</script>
+
+</body>
+
+</html>
+
